@@ -1,0 +1,197 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="model-info">
+      <span class="model-name">{{ selectedProvider | uppercase }}</span>
+      <span class="status-dot"></span>
+    </div>
+    <div class="chat-header-actions">
+        <button class="voice-toggle-btn smooth" 
+                [class.active]="isVoiceOutputEnabled"
+                (click)="toggleVoiceOutput()"
+                title="Toggle Voice Output">
+          <svg *ngIf="isVoiceOutputEnabled" lucideVolume2 [size]="18"></svg>
+          <svg *ngIf="!isVoiceOutputEnabled" lucideVolumeX [size]="18"></svg>
+        </button>
+        <button *ngIf="isSpeaking" 
+                class="voice-stop-btn smooth" 
+                (click)="stopVoice()"
+                title="Stop Speaking">
+          <svg lucideSquare [size]="18"></svg>
+        </button>
+        <button class="voice-settings-btn smooth" 
+                (click)="showVoiceSettings = !showVoiceSettings"
+                title="Voice Settings">
+          <svg lucideSettings [size]="18"></svg>
+        </button>
+    </div>
+  </div>
+
+  <!-- Voice Settings Popover -->
+  <div class="voice-settings-popover" *ngIf="showVoiceSettings">
+    <div class="settings-header">
+        <span>Voice Settings</span>
+        <button (click)="showVoiceSettings = false">
+          <svg lucideX [size]="18"></svg>
+        </button>
+    </div>
+    <div class="settings-body">
+        <div class="setting-item">
+            <label>Voice</label>
+            <select (change)="onVoiceChange($event)">
+                <option *ngFor="let v of availableVoices" 
+                        [value]="v.name" 
+                        [selected]="v.name === voiceService.getVoice()?.name">
+                    {{ v.name }}
+                </option>
+            </select>
+        </div>
+        <div class="setting-item">
+            <label>Speed ({{ voiceService.rate }}x)</label>
+            <input type="range" min="0.5" max="2" step="0.1" 
+                   [ngModel]="voiceService.rate" 
+                   (ngModelChange)="voiceService.rate = $event">
+        </div>
+        <div class="setting-item">
+            <label>Pitch ({{ voiceService.pitch }})</label>
+            <input type="range" min="0.5" max="2" step="0.1" 
+                   [ngModel]="voiceService.pitch" 
+                   (ngModelChange)="voiceService.pitch = $event">
+        </div>
+    </div>
+  </div>
+
+  <div class="chat-messages" #scrollContainer>
+    <div *ngIf="activeSession?.messages?.length === 0" class="welcome-screen">
+      <div class="welcome-icon">
+        <svg lucideBot [size]="48"></svg>
+      </div>
+      <h2>How can I help you today?</h2>
+      <p>Ask anything about your documents or start a general conversation.</p>
+    </div>
+
+    <div *ngFor="let msg of activeSession?.messages; let isLast = last" 
+         class="message-wrapper" 
+         [class.user-message]="msg.isUser"
+         [class.ai-message]="!msg.isUser">
+      
+      <div class="avatar" [class.ai-avatar]="!msg.isUser">
+        <svg *ngIf="msg.isUser" lucideUser [size]="18"></svg>
+        <svg *ngIf="!msg.isUser" lucideBot [size]="18"></svg>
+      </div>
+
+      <div class="message-content">
+        <div class="bubble">
+          <div class="text">
+            <!-- User messages use legacy formatting for simplicity -->
+            <div *ngIf="msg.isUser" [innerHTML]="formatText(msg.question)"></div>
+            
+            <!-- AI messages use high-quality Markdown rendering -->
+            <markdown *ngIf="!msg.isUser" [data]="msg.answer"></markdown>
+
+            <span *ngIf="isStreaming && !msg.isUser && isLast" class="stream-cursor"></span>
+          </div>
+          
+          <div class="message-actions" *ngIf="!msg.isUser && !isStreaming">
+            <button class="action-btn" (click)="copyToClipboard(msg.answer)" title="Copy">
+              <svg lucideCopy [size]="14"></svg>
+            </button>
+            <button class="action-btn" (click)="regenerateResponse(msg)" title="Regenerate">
+              <svg lucideRefreshCcw [size]="14"></svg>
+            </button>
+            
+            <!-- Response Navigation -->
+            <div class="response-nav" *ngIf="msg.responses && msg.responses.length > 1">
+              <button class="nav-btn" (click)="navigateResponse(msg, -1)" [disabled]="msg.currentIndex === 0">
+                <svg lucideChevronLeft [size]="12"></svg>
+              </button>
+              <span class="nav-index">{{ (msg.currentIndex || 0) + 1 }} / {{ msg.responses.length }}</span>
+              <button class="nav-btn" (click)="navigateResponse(msg, 1)" [disabled]="msg.currentIndex === msg.responses.length - 1">
+                <svg lucideChevronRight [size]="12"></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading && !isStreaming" class="message-wrapper ai-message">
+      <div class="avatar ai-avatar">
+        <svg lucideBot [size]="18"></svg>
+      </div>
+      <div class="message-content">
+        <div class="bubble typing">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-wrapper">
+    <!-- File Chips area -->
+    <div class="file-chips-container" *ngIf="stagedFiles.length > 0">
+        <div class="file-chip" *ngFor="let file of stagedFiles; let i = index">
+            <span class="chip-icon">
+              <svg lucideFile [size]="12"></svg>
+            </span>
+            <span class="chip-name">{{ file.name }}</span>
+            <button class="chip-remove" (click)="removeStagedFile(i)">
+              <svg lucideX [size]="12"></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stop Response Button -->
+    <div class="stop-btn-container" *ngIf="isStreaming">
+        <button class="stop-btn smooth" (click)="stopResponse()">
+            <svg lucideSquare [size]="10" class="stop-icon"></svg>
+            Stop generating
+        </button>
+    </div>
+
+    <!-- Listening Indicator Overlay -->
+    <div class="listening-overlay" *ngIf="isListening">
+        <div class="listening-content">
+            <div class="waveform large">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+            <span class="listening-text">Listening...</span>
+            <button class="stop-listening-btn smooth" (click)="toggleVoiceInput()">Stop</button>
+        </div>
+    </div>
+
+    <div class="input-container">
+      <button (click)="fileInput.click()" class="attach-btn smooth" title="Attach file">
+        <svg lucidePaperclip [size]="20"></svg>
+      </button>
+      <input type="file" #fileInput (change)="onFileAdded($event)" style="display: none;" multiple>
+
+      <button (click)="toggleVoiceInput()" 
+              class="voice-btn smooth" 
+              [class.listening]="isListening"
+              title="Voice Input">
+        <svg *ngIf="!isListening" lucideMic [size]="20"></svg>
+        <div *ngIf="isListening" class="waveform">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </button>
+
+      <textarea [(ngModel)]="currentQuestion" 
+                (keyup.enter)="!isLoading && sendMessage()" 
+                placeholder="Message AI Assistant..."
+                [disabled]="isLoading"
+                rows="1"></textarea>
+
+      <button (click)="sendMessage()" 
+              [disabled]="isLoading || (!currentQuestion.trim() && stagedFiles.length === 0)" 
+              class="send-btn smooth">
+        <svg *ngIf="!isLoading" lucideSend [size]="18"></svg>
+        <div *ngIf="isLoading" class="spinner"></div>
+      </button>
+    </div>
+    <div class="input-footer">
+        AI can make mistakes. Consider checking important information.
+    </div>
+  </div>
+</div>

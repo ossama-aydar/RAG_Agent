@@ -1,0 +1,49 @@
+<div class="upload-modal">
+  <div class="upload-header">
+    <h3>Knowledge Base</h3>
+    <p>Upload documents to enrich the AI's knowledge.</p>
+  </div>
+
+  <div class="drop-zone" 
+       [class.dragging]="isDragging"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave($event)"
+       (drop)="onDrop($event)"
+       (click)="fileInput.click()">
+    
+    <div class="drop-content">
+      <span class="upload-icon">📂</span>
+      <p>Drag & Drop files here or <span>browse</span></p>
+      <small>PDF, DOCX, TXT (Max 10MB)</small>
+    </div>
+    <input type="file" #fileInput (change)="onFileSelected($event)" accept=".pdf,.docx,.txt" multiple style="display: none;">
+  </div>
+
+  <div class="file-list" *ngIf="files.length > 0">
+    <div *ngFor="let f of files; let i = index" class="file-card">
+      <div class="file-info">
+        <span class="file-icon">📄</span>
+        <div class="file-details">
+          <span class="file-name">{{ f.name }}</span>
+          <span class="file-size">{{ f.size }}</span>
+        </div>
+        <div class="file-status" [class]="f.status">
+          {{ f.status | uppercase }}
+        </div>
+        <button class="remove-btn" (click)="removeFile(i)">×</button>
+      </div>
+
+      <div class="progress-container" *ngIf="f.status === 'uploading' || f.status === 'success'">
+        <div class="progress-bar" [style.width.%]="f.progress"></div>
+      </div>
+      
+      <div class="status-message" *ngIf="f.message">
+        {{ f.message }}
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-actions" *ngIf="files.length > 0">
+    <button class="btn-primary" (click)="uploadAll()">Upload All</button>
+  </div>
+</div>

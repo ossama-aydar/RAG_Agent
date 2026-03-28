@@ -1,0 +1,13 @@
+<div class="app-container">
+  <app-sidebar 
+    (modelChange)="onModelChange($event)"
+    (langChange)="onLangChange($event)">
+  </app-sidebar>
+
+  <main class="main-content">
+    <app-chat 
+      [selectedProvider]="selectedProvider"
+      [currentLang]="currentLang">
+    </app-chat>
+  </main>
+</div>

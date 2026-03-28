@@ -1,0 +1,154 @@
+.upload-modal {
+  padding: 24px;
+  background: #2f2f2f;
+  border-radius: 12px;
+  max-width: 600px;
+  margin: 40px auto;
+  color: #ececec;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.upload-header h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.upload-header p {
+  color: #8e8ea0;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.drop-zone {
+  border: 2px dashed #4d4d4d;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+  background: rgba(255,255,255,0.02);
+}
+
+.drop-zone:hover, .drop-zone.dragging {
+  border-color: #10a37f;
+  background: rgba(16, 163, 127, 0.05);
+}
+
+.drop-content span {
+  color: #10a37f;
+  text-decoration: underline;
+}
+
+.upload-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.file-list {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.file-card {
+  background: #343541;
+  border: 1px solid #4d4d4d;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-icon {
+  font-size: 24px;
+}
+
+.file-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size {
+  font-size: 12px;
+  color: #8e8ea0;
+}
+
+.file-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #444654;
+}
+
+.file-status.uploading { color: #ff9800; }
+.file-status.success { color: #10a37f; }
+.file-status.error { color: #f44336; }
+
+.remove-btn {
+  background: transparent;
+  border: none;
+  color: #8e8ea0;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.progress-container {
+  height: 4px;
+  background: #4d4d4d;
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #10a37f;
+  transition: width 0.3s;
+}
+
+.status-message {
+  font-size: 12px;
+  margin-top: 8px;
+  color: #10a37f;
+}
+
+.upload-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  background: #10a37f;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #1a7f64;
+}

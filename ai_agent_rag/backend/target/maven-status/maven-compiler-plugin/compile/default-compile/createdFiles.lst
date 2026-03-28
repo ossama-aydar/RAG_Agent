@@ -1,0 +1,10 @@
+com\aiagentrag\repository\ChatMessageRepository.class
+com\aiagentrag\ai\AiTools.class
+com\aiagentrag\AiAgentRagApplication.class
+com\aiagentrag\rag\DocumentIndexor.class
+com\aiagentrag\service\DocumentService.class
+com\aiagentrag\controller\DocumentController.class
+com\aiagentrag\controller\ConversationController.class
+com\aiagentrag\model\ChatMessage$ChatMessageBuilder.class
+com\aiagentrag\model\ChatMessage.class
+com\aiagentrag\service\ConversationService.class

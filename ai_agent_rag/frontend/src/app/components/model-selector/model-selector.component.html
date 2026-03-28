@@ -1,0 +1,8 @@
+<div class="model-selector">
+  <label for="provider">AI Provider:</label>
+  <select id="provider" [(ngModel)]="selectedProvider" (change)="onProviderChange()">
+    <option value="mistral">Mistral AI</option>
+    <option value="openai">OpenAI</option>
+    <option value="groq">Groq (Llama 3)</option>
+  </select>
+</div>

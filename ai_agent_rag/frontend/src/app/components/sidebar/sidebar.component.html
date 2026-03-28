@@ -1,0 +1,64 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <button class="new-chat-btn smooth" (click)="createNewChat()">
+      <svg lucidePlus [size]="16" class="plus-icon"></svg>
+      New Chat
+    </button>
+  </div>
+
+  <div class="sidebar-content">
+    <div class="section-title">CHATS HISTORY</div>
+    <div class="history-list">
+      <div *ngFor="let session of sessions" 
+           class="history-item smooth" 
+           role="button"
+           tabindex="0"
+           [class.active]="activeSession?.id === session.id"
+           (click)="selectSession(session.id)"
+           (keydown.enter)="selectSession(session.id)">
+        <svg lucideMessageSquare class="chat-icon" [size]="18"></svg>
+        <div class="chat-info">
+          <span class="chat-title">{{ session.title }}</span>
+          <span class="chat-date">{{ session.timestamp | date:'shortTime' }}</span>
+        </div>
+        <button class="delete-btn smooth" (click)="deleteSession($event, session.id)">
+          <svg lucideX [size]="14"></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="section-title">AI SETTINGS</div>
+    <div class="settings-group">
+      <label for="model-select">Model</label>
+      <div class="custom-select">
+        <select id="model-select" [(ngModel)]="selectedModel" (change)="onModelChange()">
+          <option value="mistral">Mistral AI</option>
+          <option value="openai">OpenAI GPT-4</option>
+          <option value="groq">Groq (Llama 3)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-group">
+        <label for="lang-select">Language</label>
+        <div class="custom-select">
+          <select id="lang-select" [(ngModel)]="selectedLang" (change)="onLangChange()">
+            <option value="en-US">English</option>
+            <option value="fr-FR">Français</option>
+            <option value="ar-SA">العربية</option>
+          </select>
+        </div>
+      </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-profile smooth">
+      <div class="avatar">
+        <svg lucideGraduationCap [size]="18"></svg>
+      </div>
+      <span>AI Agent RAG</span>
+    </div>
+  </div>
+</div>
